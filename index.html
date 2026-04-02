@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞品功能对比分析工具</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--bg2:#161b27;--bg3:#1e2535;--bg4:#252d3d;--bg5:#2d3650;
+  --border:#2a3347;--border2:#3a4560;
+  --text:#e8eaf0;--text2:#9aa3b8;--text3:#6b7590;
+  --accent:#4f8ef7;--accent2:#7c5cfc;
+  --green:#22c55e;--yellow:#f59e0b;--red:#ef4444;--purple:#a855f7;--cyan:#06b6d4;--orange:#f97316;
+  --r:12px;--rs:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── Header ── */
+.hdr{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+}
+.hdr-logo{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.hdr-logo .ico{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.hdr-nav{display:flex;gap:2px}
+.nav-btn{padding:5px 14px;border-radius:6px;font-size:13px;color:var(--text3);cursor:pointer;border:none;background:transparent;transition:all .2s}
+.nav-btn:hover,.nav-btn.active{background:var(--bg3);color:var(--text)}
+
+/* ── Layout ── */
+.main{max-width:1400px;margin:0 auto;padding:28px 32px;width:100%}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:20px}
+@media(max-width:700px){
+  .main{padding:12px 10px}
+  .card{padding:14px 10px}
+  .hdr{padding:0 14px}
+}
+.sec-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sec-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sec-title{font-size:17px;font-weight:700}
+.sec-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.divider{height:1px;background:var(--border);margin:24px 0}
+
+/* ── Buttons ── */
+.btn-primary{padding:9px 22px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:var(--rs);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 16px rgba(79,142,247,.4)}
+.btn-secondary{padding:9px 18px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text2);font-size:13px;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost{padding:9px 14px;background:transparent;border:none;color:var(--text3);font-size:13px;cursor:pointer;transition:color .2s}
+.btn-ghost:hover{color:var(--text2)}
+
+/* ── Input Section ── */
+.my-product-selector{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 18px;margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.my-product-label{font-size:13px;color:var(--text2);font-weight:600;white-space:nowrap}
+.my-product-hint{font-size:12px;color:var(--text3);margin-left:auto}
+.product-radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.product-radio{
+  padding:5px 14px;border-radius:20px;font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border2);background:var(--bg4);color:var(--text2);
+  transition:all .2s;user-select:none;
+}
+.product-radio.selected{color:#fff;border-color:transparent}
+.product-radio:hover:not(.selected){border-color:var(--accent);color:var(--accent)}
+
+.input-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:18px}
+.p-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:14px;transition:all .2s;position:relative}
+.p-card:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,.1)}
+.p-card.is-mine{border-color:var(--accent);background:rgba(79,142,247,.05)}
+.p-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.p-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.p-name-input{background:transparent;border:none;color:var(--text);font-size:14px;font-weight:600;outline:none;width:130px}
+.p-name-input::placeholder{color:var(--text3)}
+.mine-badge{font-size:10px;background:rgba(79,142,247,.2);color:var(--accent);padding:2px 7px;border-radius:4px;font-weight:600;margin-left:6px}
+.rm-btn{width:22px;height:22px;border-radius:5px;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s}
+.rm-btn:hover{background:rgba(239,68,68,.15);color:var(--red)}
+.p-desc{width:100%;min-height:130px;background:var(--bg4);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;line-height:1.7;padding:9px 11px;resize:vertical;outline:none;transition:border-color .2s;font-family:inherit}
+.p-desc:focus{border-color:var(--accent)}
+.p-desc::placeholder{color:var(--text3)}
+.p-dynamics{margin-top:8px}
+.p-dynamics-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+.p-dynamics-input{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:12px;line-height:1.6;padding:7px 10px;resize:vertical;outline:none;min-height:60px;font-family:inherit;transition:border-color .2s}
+.p-dynamics-input:focus{border-color:var(--yellow)}
+.p-dynamics-input::placeholder{color:var(--text3)}
+.char-count{font-size:11px;color:var(--text3);text-align:right;margin-top:3px}
+.add-btn{background:var(--bg3);border:1px dashed var(--border2);border-radius:var(--r);padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text3);cursor:pointer;font-size:13px;transition:all .2s;min-height:180px}
+.add-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.05)}
+.input-actions{display:flex;gap:10px;align-items:center}
+
+/* ── Loading ── */
+.loading-overlay{display:none;position:fixed;inset:0;background:rgba(15,17,23,.85);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:14px;backdrop-filter:blur(4px)}
+.loading-overlay.show{display:flex}
+.spinner{width:44px;height:44px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Results ── */
+#results{display:none}
+#results.show{display:block}
+
+/* ── My Product Banner ── */
+.my-banner{
+  background:linear-gradient(135deg,rgba(79,142,247,.12),rgba(124,92,252,.08));
+  border:1px solid rgba(79,142,247,.3);border-radius:var(--r);
+  padding:20px 24px;margin-bottom:20px;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.my-banner-left{display:flex;align-items:center;gap:14px}
+.my-avatar{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex-shrink:0}
+.my-name{font-size:20px;font-weight:800}
+.my-tagline{font-size:12px;color:var(--text3);margin-top:2px}
+.my-banner-stats{display:flex;gap:24px;margin-left:auto;flex-wrap:wrap}
+.my-stat{text-align:center}
+.my-stat-val{font-size:22px;font-weight:800;line-height:1}
+.my-stat-label{font-size:11px;color:var(--text3);margin-top:3px}
+.vs-chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vs-label{font-size:12px;color:var(--text3)}
+.vs-chip{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid;display:flex;align-items:center;gap:5px}
+
+/* ── Position Summary ── */
+.position-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.pos-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+.pos-card-count{font-size:32px;font-weight:800;line-height:1;margin-bottom:4px}
+.pos-card-label{font-size:12px;color:var(--text2);font-weight:600;margin-bottom:8px}
+.pos-card-dims{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.pos-dim-tag{font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+
+/* ── Matrix Table ── */
+.matrix-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.matrix-table{width:max-content;min-width:100%;border-collapse:collapse;font-size:13px}
+.matrix-table th{background:var(--bg3);padding:10px 12px;text-align:left;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.matrix-table th.p-col{text-align:center;min-width:110px;max-width:150px;white-space:nowrap}
+@media(max-width:700px){
+  .matrix-table th.p-col{min-width:88px;max-width:110px}
+}
+.matrix-table th.mine-col{background:rgba(79,142,247,.08)}
+.matrix-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.matrix-table tr:last-child td{border-bottom:none}
+.matrix-table tr:hover td{background:rgba(255,255,255,.015)}
+.dim-cell{display:flex;align-items:center;gap:8px}
+.dim-ico{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--bg4);flex-shrink:0}
+.dim-name{font-weight:600;color:var(--text);font-size:13px}
+.dim-desc{font-size:11px;color:var(--text3);margin-top:1px}
+.matrix-table td:first-child{min-width:130px;max-width:180px}
+@media(max-width:700px){
+  .matrix-table td:first-child{min-width:90px;max-width:110px}
+  .dim-desc{display:none}
+  .dim-ico{display:none}
+  .dim-w{display:none}
+  .str-badge{padding:3px 6px;font-size:11px;min-width:44px}
+  .matrix-table th,.matrix-table td{padding:8px 6px}
+  .col-hdr-name{font-size:12px}
+  .col-hdr-inner{min-height:44px;gap:3px}
+}
+.dim-w{font-size:10px;color:var(--text3);background:var(--bg4);padding:1px 5px;border-radius:3px;margin-left:4px}
+.str-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:4px 14px;border-radius:6px;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;border:1px solid;
+  white-space:nowrap;min-width:56px;
+}
+.str-badge:hover{opacity:.85}
+.str-badge.mine-badge-cell{box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.score-cell{text-align:center;vertical-align:middle;padding:10px 14px!important}
+.pos-indicator{font-size:10px;margin-top:4px;text-align:center}
+.pos-lead{color:var(--green)}
+.pos-behind{color:var(--red)}
+.pos-tie{color:var(--text3)}
+/* 矩阵列头 */
+.col-hdr-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px 0;min-height:60px}
+.col-hdr-name{font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}
+.col-hdr-sub{font-size:11px;font-weight:500;line-height:1;white-space:nowrap}
+
+/* ── Opportunity Cards ── */
+.opp-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.opp-filter-btn{
+  padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text3);
+  transition:all .2s;display:flex;align-items:center;gap:5px;
+}
+.opp-filter-btn.active{color:#fff;border-color:transparent}
+.opp-filter-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.opp-count-badge{font-size:10px;background:rgba(255,255,255,.1);padding:1px 5px;border-radius:3px}
+
+.opp-list{display:flex;flex-direction:column;gap:10px}
+.opp-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px 20px;display:flex;gap:14px;transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.opp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.opp-card.must::before{background:var(--red)}
+.opp-card.watch::before{background:var(--yellow)}
+.opp-card.defend::before{background:var(--green)}
+.opp-card.diff::before{background:var(--accent)}
+.opp-card.blank::before{background:var(--purple)}
+.opp-card:hover{border-color:var(--border2);transform:translateX(2px)}
+.opp-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--bg4)}
+.opp-body{flex:1;min-width:0}
+.opp-hdr{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.opp-title{font-size:14px;font-weight:700;color:var(--text);flex:1}
+.opp-type-tag{font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.opp-priority{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.opp-priority.critical{background:rgba(239,68,68,.2);color:var(--red)}
+.opp-priority.high{background:rgba(245,158,11,.15);color:var(--yellow)}
+.opp-priority.medium{background:rgba(79,142,247,.15);color:var(--accent)}
+.opp-situation{font-size:13px;color:var(--text2);margin-bottom:8px;line-height:1.6}
+.opp-action{
+  font-size:13px;color:var(--text);background:var(--bg4);
+  border-radius:var(--rs);padding:9px 12px;border-left:3px solid;line-height:1.6;
+}
+.opp-depth{font-size:11px;color:var(--text3);margin-top:6px;padding:6px 10px;background:rgba(255,255,255,.03);border-radius:6px;border:1px solid var(--border)}
+.opp-depth::before{content:'📐 深度标准：';font-weight:600;color:var(--text3)}
+
+/* ── Competitor Dynamics ── */
+.dynamics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.dyn-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.dyn-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.dyn-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.dyn-avatar{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.dyn-name{font-size:14px;font-weight:700}
+.dyn-bet{font-size:11px;color:var(--text3);margin-top:2px}
+.dyn-moves{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.dyn-move{display:flex;gap:10px;align-items:flex-start}
+.dyn-move-date{font-size:10px;color:var(--text3);background:var(--bg4);padding:2px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.dyn-move-body{flex:1}
+.dyn-move-feat{font-size:12px;font-weight:600;color:var(--text)}
+.dyn-move-signal{font-size:11px;color:var(--text3);margin-top:1px}
+.dyn-conclusion{font-size:12px;color:var(--text2);background:var(--bg4);border-radius:var(--rs);padding:8px 10px;border-left:3px solid var(--yellow)}
+.dyn-conclusion::before{content:'🎯 战略判断：';font-weight:600;color:var(--yellow)}
+.dyn-input-area{margin-top:10px}
+.dyn-input-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+.dyn-input{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:12px;padding:7px 10px;resize:vertical;outline:none;min-height:70px;font-family:inherit;line-height:1.6;transition:border-color .2s}
+.dyn-input:focus{border-color:var(--yellow)}
+.dyn-input::placeholder{color:var(--text3)}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:3px;background:var(--bg3);border-radius:var(--rs);padding:3px;margin-bottom:18px;width:fit-content}
+.tab-btn{padding:6px 15px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px}
+.tab-btn.active{background:var(--bg4);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tab-btn:hover:not(.active){color:var(--text2)}
+
+/* ── Tooltip ── */
+.tooltip{position:fixed;background:var(--bg4);border:1px solid var(--border2);border-radius:var(--rs);padding:10px 13px;font-size:12px;color:var(--text2);max-width:260px;z-index:300;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:var(--shadow);line-height:1.6}
+.tooltip.show{opacity:1}
+.tt-title{font-weight:600;color:var(--text);margin-bottom:4px}
+.tt-kw{color:var(--accent);font-size:11px;margin-top:4px}
+.tt-auto{color:var(--yellow);font-size:11px;margin-top:3px}
+.tt-depth{color:var(--text3);font-size:11px;margin-top:4px;border-top:1px solid var(--border);padding-top:4px}
+
+/* ── Toast ── */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .35s ease forwards}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .main{padding:16px}
+  .hdr{padding:0 16px}
+  .hdr-nav{display:none}
+  .position-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="ico">🔍</div>
+    竞品功能对比分析
+  </div>
+  <nav class="hdr-nav">
+    <button class="nav-btn active" onclick="scrollTo('input-sec')">输入</button>
+    <button class="nav-btn" onclick="scrollTo('matrix-sec')">功能矩阵</button>
+    <button class="nav-btn" onclick="scrollTo('position-sec')">竞争态势</button>
+    <button class="nav-btn" onclick="scrollTo('opp-sec')">机会点</button>
+    <button class="nav-btn" onclick="scrollTo('dynamics-sec')">竞品动态</button>
+  </nav>
+</header>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip">
+  <div class="tt-title" id="tt-title"></div>
+  <div id="tt-body"></div>
+  <div class="tt-kw" id="tt-kw"></div>
+  <div class="tt-auto" id="tt-auto"></div>
+  <div class="tt-depth" id="tt-depth"></div>
+</div>
+
+<main class="main">
+
+<!-- ── Step 1: Input ── -->
+<section id="input-sec">
+<div class="card">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:rgba(79,142,247,.15)">📥</div>
+    <div>
+      <div class="sec-title">竞品信息输入</div>
+      <div class="sec-desc">选择「我方产品」，粘贴各产品功能描述，支持 2-5 个产品对比</div>
+    </div>
+  </div>
+
+  <!-- 我方产品选择器 -->
+  <div class="my-product-selector">
+    <span class="my-product-label">🏠 我方产品：</span>
+    <div class="product-radio-group" id="myProductRadios"></div>
+    <span class="my-product-hint">选择后，所有分析将以该产品为主视角</span>
+  </div>
+
+  <div class="input-grid" id="inputGrid"></div>
+
+  <div class="input-actions">
+    <button class="btn-primary" onclick="runAnalysis()">🚀 开始分析</button>
+    <button class="btn-secondary" onclick="loadSample()">📋 加载示例数据</button>
+    <button class="btn-ghost" onclick="clearAll()">清空</button>
+  </div>
+</div>
+</section>
+
+<!-- ── Results ── -->
+<div id="results">
+
+<!-- My Product Banner -->
+<div id="myBanner" class="my-banner fade-in"></div>
+
+<!-- ── 功能矩阵 ── -->
+<section id="matrix-sec" class="fade-in">
+<div class="sec-hdr">
+  <div class="sec-ico" style="background:rgba(124,92,252,.15)">🔢</div>
+  <div>
+    <div class="sec-title">功能对比矩阵</div>
+    <div class="sec-desc">以我方为视角，各维度判断领先 / 持平 / 落后。🌟 独有特性高亮 · 悬停查看匹配关键词</div>
+  </div>
+</div>
+<div class="card" style="padding:0;overflow:hidden">
+  <div class="matrix-wrap">
+    <table class="matrix-table" id="matrixTable"></table>
+  </div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 竞争态势总览 ── -->
+<section id="position-sec" class="fade-in">
+<div class="sec-hdr">
+  <div class="sec-ico" style="background:rgba(34,197,94,.15)">⚔️</div>
+  <div>
+    <div class="sec-title">竞争态势总览</div>
+    <div class="sec-desc">以我方产品为视角，各维度相对竞品的领先/持平/落后分布</div>
+  </div>
+</div>
+<div class="position-grid" id="positionGrid"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 差异化机会点 ── -->
+<section id="opp-sec" class="fade-in">
+<div class="sec-hdr">
+  <div class="sec-ico" style="background:rgba(79,142,247,.15)">💡</div>
+  <div>
+    <div class="sec-title">差异化机会点建议</div>
+    <div class="sec-desc">针对我方产品，按「必须有 → 守住优势 → 差异化机会 → 潜在空白」优先级排列</div>
+  </div>
+</div>
+<div class="opp-filters" id="oppFilters"></div>
+<div class="opp-list" id="oppList"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── 竞品动态 ── -->
+<section id="dynamics-sec" class="fade-in">
+<div class="sec-hdr">
+  <div class="sec-ico" style="background:rgba(245,158,11,.15)">📡</div>
+  <div>
+    <div class="sec-title">竞品近期动态</div>
+    <div class="sec-desc">竞品最近在押注什么方向？这说明它在赌什么？</div>
+  </div>
+</div>
+<div class="dynamics-grid" id="dynamicsGrid"></div>
+</section>
+
+</div><!-- /results -->
+</main>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="color:var(--text2);font-size:14px">正在分析竞品功能...</div>
+</div>
+
+<script src="src/analyzer.js?v=4"></script>
+<script>
+// ─── State ───────────────────────────────────────
+let products = [];
+let myProductId = null;
+let analysisResult = null;
+let nextId = 1;
+let activeOppFilter = 'all';
+
+const COLORS = ['#4f8ef7','#22c55e','#f59e0b','#a855f7','#06b6d4','#f97316'];
+
+// ─── Init ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  addProduct('飞书',   COLORS[0]);
+  addProduct('钉钉',   COLORS[1]);
+  addProduct('企业微信', COLORS[2]);
+  myProductId = products[0].id;
+  renderRadios();
+  renderInputGrid();
+});
+
+// ─── Product Management ───────────────────────────
+function addProduct(name='', color=null) {
+  const id = 'p'+(nextId++);
+  const c = color || COLORS[products.length % COLORS.length];
+  products.push({ id, name, color:c, description:'', dynamics:'' });
+  if (!myProductId) myProductId = id;
+  renderRadios();
+  renderInputGrid();
+}
+
+function removeProduct(id) {
+  if (products.length <= 2) { showToast('至少需要 2 个产品'); return; }
+  products = products.filter(p => p.id !== id);
+  if (myProductId === id) myProductId = products[0].id;
+  renderRadios();
+  renderInputGrid();
+}
+
+function renderRadios() {
+  const wrap = document.getElementById('myProductRadios');
+  wrap.innerHTML = '';
+  products.forEach(p => {
+    const btn = document.createElement('div');
+    btn.className = 'product-radio' + (p.id === myProductId ? ' selected' : '');
+    btn.style.cssText = p.id === myProductId
+      ? `background:${p.color};border-color:${p.color}`
+      : '';
+    btn.textContent = p.name || '未命名';
+    btn.onclick = () => { myProductId = p.id; renderRadios(); renderInputGrid(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderInputGrid() {
+  const grid = document.getElementById('inputGrid');
+  grid.innerHTML = '';
+  products.forEach(p => {
+    const isMine = p.id === myProductId;
+    const card = document.createElement('div');
+    card.className = 'p-card' + (isMine ? ' is-mine' : '');
+    card.innerHTML = `
+      <div class="p-card-hdr">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="p-dot" style="background:${p.color}"></span>
+          <input class="p-name-input" type="text" placeholder="产品名称" value="${esc(p.name)}"
+            oninput="updateName('${p.id}',this.value)" maxlength="20">
+          ${isMine ? '<span class="mine-badge">我方</span>' : ''}
+        </div>
+        <button class="rm-btn" onclick="removeProduct('${p.id}')">×</button>
+      </div>
+      <textarea class="p-desc" placeholder="粘贴竞品官网文案或功能介绍（建议200字以上）..."
+        oninput="updateDesc('${p.id}',this.value);updateCC(this,'cc${p.id}')"
+        rows="5">${esc(p.description)}</textarea>
+      <div class="char-count" id="cc${p.id}">${p.description.length} 字</div>
+      ${!isMine ? `
+      <div class="p-dynamics">
+        <div class="p-dynamics-label">📡 近期动态（可选）：最新功能发布、战略动向</div>
+        <textarea class="p-dynamics-input" placeholder="例：2024-Q4 发布AI助理，押注AI办公场景..."
+          oninput="updateDynamics('${p.id}',this.value)"
+          rows="2">${esc(p.dynamics||'')}</textarea>
+      </div>` : ''}
+    `;
+    grid.appendChild(card);
+  });
+  if (products.length < 5) {
+    const btn = document.createElement('button');
+    btn.className = 'add-btn';
+    btn.innerHTML = '<span style="font-size:22px">+</span><span>添加竞品</span>';
+    btn.onclick = () => addProduct();
+    grid.appendChild(btn);
+  }
+}
+
+function updateName(id, v) {
+  const p = products.find(x=>x.id===id); if(p) p.name=v;
+  renderRadios();
+}
+function updateDesc(id, v) { const p=products.find(x=>x.id===id); if(p) p.description=v; }
+function updateDynamics(id, v) { const p=products.find(x=>x.id===id); if(p) p.dynamics=v; }
+function updateCC(el, id) { const e=document.getElementById(id); if(e) e.textContent=el.value.length+' 字'; }
+
+// ─── Sample Data ──────────────────────────────────
+async function loadSample() {
+  try {
+    const r = await fetch('data/sample-products.json');
+    const d = await r.json();
+    products = d.products.map((p,i) => ({
+      id:'p'+(nextId++), name:p.name, color:p.color||COLORS[i%COLORS.length],
+      description:p.description, dynamics:''
+    }));
+    myProductId = products[0].id;
+    renderRadios(); renderInputGrid();
+    showToast('示例数据已加载 ✓');
+  } catch(e) {
+    // inline fallback
+    products = [
+      {id:'p'+(nextId++),name:'飞书',color:'#4f8ef7',dynamics:'',description:'飞书是字节跳动旗下的企业协作平台，集即时通讯、视频会议、文档协作、项目管理于一体。支持多端同步，提供开放API生态，深度集成OKR目标管理体系。飞书文档支持多人实时协作编辑，内置AI写作助手，可自动生成会议纪要。飞书会议支持最高1000人同时在线，提供实时字幕、翻译功能。飞书多维表格支持数据库式管理，可与文档、项目无缝联动。飞书审批流程可视化配置，支持复杂条件分支。飞书人事模块覆盖入转调离全流程。飞书提供企业级安全保障，支持私有化部署。飞书开放平台拥有超过2000个第三方应用集成。飞书知识库支持结构化知识沉淀，全文检索。AI智能助手自动生成会议纪要、智能翻译、AI写作。'},
+      {id:'p'+(nextId++),name:'钉钉',color:'#22c55e',dynamics:'2024-Q4 AI助理全面上线，押注AI办公助手；2024-Q3 低代码宜搭3.0发布，持续深化低代码；2024-Q2 钉钉文档大升级，追赶飞书文档',description:'钉钉是阿里巴巴旗下的企业数字化平台，专注于中小企业数字化转型。钉钉提供DING消息、视频会议、钉钉文档、智能填表等核心功能。钉钉低代码平台宜搭支持企业快速搭建业务应用，无需编程基础。钉钉教育版深耕K12教育场景，提供家校沟通、作业布置等功能。钉钉考勤支持GPS定位、人脸识别打卡，支持外勤管理。钉钉直播支持万人在线，适合大型培训和发布会，支持互动答题、连麦功能。钉钉智能硬件包括考勤机、门禁等IoT设备。钉钉连接器支持与ERP、CRM等企业系统集成。钉钉提供行业专属解决方案，覆盖制造、零售、建筑等行业。审批流程标准模板丰富，移动端审批便捷。'},
+      {id:'p'+(nextId++),name:'企业微信',color:'#f59e0b',dynamics:'2024-Q4 企微AI客服助手上线，AI集中在客服场景；2024-Q3 客户群SOP升级，深化私域运营；2024-Q2 与腾讯会议深度打通，补齐会议能力',description:'企业微信是腾讯旗下的企业通讯与办公平台，最大优势是与微信生态深度打通。企业微信支持员工直接与微信用户沟通，无需对方安装企业微信。企业微信客户联系功能支持客户标签、跟进记录、客户群管理，是私域流量运营的核心工具。企业微信会话存档满足合规监管需求，支持消息全量存档。企业微信与腾讯会议深度集成，提供高质量视频会议体验。企业微信支持微信支付，可直接在企业微信内完成收款。企业微信应用市场提供丰富的第三方应用。企业微信直播可直接触达微信用户。企业微信提供完善的客户管理工具，包括客户朋友圈、客户群SOP等。会话存档合规监管，消息全量存档，内容检索。'}
+    ];
+    myProductId = products[0].id;
+    renderRadios(); renderInputGrid();
+    showToast('示例数据已加载 ✓');
+  }
+}
+
+function clearAll() {
+  products.forEach(p => { p.description=''; p.dynamics=''; });
+  renderInputGrid();
+  document.getElementById('results').classList.remove('show');
+}
+
+// ─── Analysis ─────────────────────────────────────
+function runAnalysis() {
+  const valid = products.filter(p => p.description.trim().length > 10);
+  if (valid.length < 2) { showToast('请至少为 2 个产品填写功能描述'); return; }
+  if (!myProductId || !valid.find(p => p.id === myProductId)) {
+    myProductId = valid[0].id;
+  }
+  document.getElementById('loadingOverlay').classList.add('show');
+  setTimeout(() => {
+    try {
+      analysisResult = analyzeProducts(valid, myProductId);
+      renderAll(analysisResult);
+      document.getElementById('results').classList.add('show');
+      document.getElementById('loadingOverlay').classList.remove('show');
+      document.getElementById('matrix-sec').scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(animateBars, 80);
+    } catch(e) {
+      document.getElementById('loadingOverlay').classList.remove('show');
+      showToast('分析出错：'+e.message);
+      console.error(e);
+    }
+  }, 700);
+}
+
+// ─── Render All ───────────────────────────────────
+function renderAll(r) {
+  renderBanner(r);
+  renderPositionGrid(r);
+  renderOpportunities(r);
+  renderMatrix(r);
+  renderDynamics(r);
+}
+
+// Banner
+function renderBanner(r) {
+  const { myProduct, competitors, totalScores, myLeadDims, myBehindDims, dimensions, domainLabel } = r;
+  const maxScore = dimensions.reduce((s,d) => s+4*d.weight, 0);
+  const myScore = totalScores[myProduct.id];
+  const banner = document.getElementById('myBanner');
+  const vsChips = competitors.map(c => `
+    <div class="vs-chip" style="color:${c.color};border-color:${c.color}40;background:${c.color}10">
+      <span style="width:7px;height:7px;border-radius:50%;background:${c.color};display:inline-block"></span>
+      ${esc(c.name)} ${totalScores[c.id]}分
+    </div>`).join('');
+
+  banner.innerHTML = `
+    <div class="my-banner-left">
+      <div class="my-avatar" style="background:${myProduct.color}">${esc(myProduct.name.charAt(0))}</div>
+      <div>
+        <div class="my-name" style="color:${myProduct.color}">${esc(myProduct.name)}</div>
+        <div class="my-tagline">我方产品 · 以此为视角分析竞争格局${domainLabel ? ` &nbsp;<span style="background:var(--accent);color:#fff;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600">${esc(domainLabel)}</span>` : ''}</div>
+      </div>
+    </div>
+    <div class="my-banner-stats">
+      <div class="my-stat">
+        <div class="my-stat-val" style="color:${myProduct.color}">${myScore}</div>
+        <div class="my-stat-label">综合得分 / ${maxScore.toFixed(0)}</div>
+      </div>
+      <div class="my-stat">
+        <div class="my-stat-val" style="color:var(--green)">${myLeadDims.length}</div>
+        <div class="my-stat-label">领先维度</div>
+      </div>
+      <div class="my-stat">
+        <div class="my-stat-val" style="color:var(--red)">${myBehindDims.length}</div>
+        <div class="my-stat-label">落后维度</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="vs-label">对比竞品：</span>
+      ${vsChips}
+    </div>
+  `;
+}
+
+// Position Grid
+function renderPositionGrid(r) {
+  const { myLeadDims, myBehindDims, myTieDims, dimensions, dimInsights, myProduct } = r;
+  const grid = document.getElementById('positionGrid');
+
+  const sections = [
+    { dims: myLeadDims,   label: '领先维度', color: 'var(--green)',  bg: 'rgba(34,197,94,.08)',  border: 'rgba(34,197,94,.2)',  icon: '🟢', desc: '我方明显强于竞品' },
+    { dims: myTieDims,    label: '持平维度', color: 'var(--text2)',  bg: 'rgba(148,163,184,.06)', border: 'rgba(148,163,184,.15)', icon: '🟡', desc: '与竞品能力相当' },
+    { dims: myBehindDims, label: '落后维度', color: 'var(--red)',    bg: 'rgba(239,68,68,.08)',  border: 'rgba(239,68,68,.2)',  icon: '🔴', desc: '竞品明显强于我方' }
+  ];
+
+  grid.innerHTML = sections.map(s => {
+    const tags = s.dims.map(d => {
+      const ins = dimInsights[d.id];
+      const topComp = ins.topComp;
+      return `<span class="pos-dim-tag" style="background:${s.bg};color:${s.color};border:1px solid ${s.border}"
+        title="${topComp ? '竞品最强：'+topComp.name : ''}">${d.icon} ${d.name}</span>`;
+    }).join('');
+    return `
+      <div class="pos-card" style="border-color:${s.border};background:${s.bg}">
+        <div class="pos-card-count" style="color:${s.color}">${s.dims.length}</div>
+        <div class="pos-card-label">${s.icon} ${s.label}</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">${s.desc}</div>
+        <div class="pos-card-dims">${tags || '<span style="font-size:12px;color:var(--text3)">暂无</span>'}</div>
+      </div>`;
+  }).join('');
+}
+
+// Opportunities
+function renderOpportunities(r) {
+  const { opportunities } = r;
+  const filterWrap = document.getElementById('oppFilters');
+  const listWrap = document.getElementById('oppList');
+
+  // 统计各类型数量
+  const counts = {};
+  opportunities.forEach(o => { counts[o.type] = (counts[o.type]||0)+1; });
+  counts.all = opportunities.length;
+
+  const filterDefs = [
+    { key:'all',    label:'全部',       color:'var(--text2)' },
+    { key:'must',   label:'必须有',     color:'var(--red)'    },
+    { key:'watch',  label:'关注动向',   color:'var(--yellow)' },
+    { key:'defend', label:'守住优势',   color:'var(--green)'  },
+    { key:'diff',   label:'差异化机会', color:'var(--accent)' },
+    { key:'blank',  label:'潜在空白',   color:'var(--purple)' }
+  ];
+
+  filterWrap.innerHTML = filterDefs.map(f => {
+    const cnt = counts[f.key] || 0;
+    if (f.key !== 'all' && cnt === 0) return '';
+    const isActive = activeOppFilter === f.key;
+    return `<button class="opp-filter-btn ${isActive?'active':''}"
+      style="${isActive?`background:${f.color};border-color:${f.color}`:''}"
+      onclick="filterOpps('${f.key}',this,'${f.color}')">
+      ${f.label}
+      <span class="opp-count-badge">${cnt}</span>
+    </button>`;
+  }).join('');
+
+  renderOppList(opportunities, listWrap);
+}
+
+function filterOpps(key, btn, color) {
+  activeOppFilter = key;
+  document.querySelectorAll('.opp-filter-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.borderColor = '';
+  });
+  btn.classList.add('active');
+  btn.style.background = color;
+  btn.style.borderColor = color;
+
+  const filtered = key === 'all'
+    ? analysisResult.opportunities
+    : analysisResult.opportunities.filter(o => o.type === key);
+  renderOppList(filtered, document.getElementById('oppList'));
+}
+
+function renderOppList(opps, wrap) {
+  if (!opps.length) {
+    wrap.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text3)">该类型暂无机会点</div>`;
+    return;
+  }
+  const typeColors = { must:'var(--red)', watch:'var(--yellow)', defend:'var(--green)', diff:'var(--accent)', blank:'var(--purple)' };
+  const priorityLabel = { critical:'紧急', high:'高优', medium:'中优' };
+
+  wrap.innerHTML = opps.map(o => {
+    const tc = typeColors[o.type] || 'var(--text2)';
+    const typeInfo = OPP_TYPES[o.type] || {};
+    return `
+    <div class="opp-card ${o.type}">
+      <div class="opp-ico">${o.dimIcon || typeInfo.icon || '💡'}</div>
+      <div class="opp-body">
+        <div class="opp-hdr">
+          <div class="opp-title">${esc(o.title)}</div>
+          <span class="opp-type-tag" style="background:${tc}20;color:${tc}">${typeInfo.icon||''} ${typeInfo.label||o.type}</span>
+          <span class="opp-priority ${o.priority}">${priorityLabel[o.priority]||o.priority}</span>
+        </div>
+        <div class="opp-situation">${esc(o.situation)}</div>
+        <div class="opp-action" style="border-color:${tc}">💡 行动建议：${esc(o.action)}</div>
+        ${o.depthHint ? `<div class="opp-depth">${esc(o.depthHint)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Matrix
+// 将 position 映射为三档展示
+const POS_DISPLAY = {
+  lead:       { label: '领先', color: '#22c55e', bg: 'rgba(34,197,94,.15)',   border: 'rgba(34,197,94,.4)'   },
+  tie_lead:   { label: '领先', color: '#22c55e', bg: 'rgba(34,197,94,.15)',   border: 'rgba(34,197,94,.4)'   },
+  tie:        { label: '持平', color: '#9aa3b8', bg: 'rgba(148,163,184,.12)', border: 'rgba(148,163,184,.3)' },
+  behind:     { label: '落后', color: '#ef4444', bg: 'rgba(239,68,68,.15)',   border: 'rgba(239,68,68,.4)'   },
+  far_behind: { label: '落后', color: '#ef4444', bg: 'rgba(239,68,68,.15)',   border: 'rgba(239,68,68,.4)'   }
+};
+
+function renderMatrix(r) {
+  const { products, dimensions, matrix, myProduct, dimInsights } = r;
+  const table = document.getElementById('matrixTable');
+
+  // 排序：我方产品列放第一
+  const orderedProducts = [myProduct, ...products.filter(p => p.id !== myProduct.id)];
+
+  // 预计算独有特性：某维度只有一个产品"领先"（position=lead/tie_lead）
+  // 对竞品列：若该竞品在此维度得分最高且我方落后，视为竞品独有优势
+  const exclusiveMap = {}; // dimId -> productId
+  dimensions.forEach(dim => {
+    const ins = dimInsights[dim.id];
+    // 我方独有：我方领先且竞品均不领先
+    if (ins.position === 'lead' || ins.position === 'tie_lead') {
+      const allCompBehind = ins.compScores.every(c => c.score < ins.myScore);
+      if (allCompBehind) { exclusiveMap[dim.id] = myProduct.id; return; }
+    }
+    // 竞品独有：只有一个竞品得分最高且我方落后
+    if (ins.position === 'behind' || ins.position === 'far_behind') {
+      const topComps = ins.compScores.filter(c => c.score === ins.maxCompScore);
+      if (topComps.length === 1) { exclusiveMap[dim.id] = topComps[0].id; return; }
+    }
+    exclusiveMap[dim.id] = null;
+  });
+
+  // 列头
+  let thead = '<thead><tr><th style="min-width:200px">功能维度</th>';
+  orderedProducts.forEach(p => {
+    const isMine = p.id === myProduct.id;
+    thead += `<th class="p-col ${isMine?'mine-col':''}" style="color:${p.color}">
+      ${esc(p.name)}${isMine ? '<br><span style="font-size:10px;color:var(--accent);font-weight:400">我方</span>' : ''}
+    </th>`;
+  });
+  thead += '</tr></thead>';
+
+  let tbody = '<tbody>';
+  dimensions.forEach(dim => {
+    const ins = dimInsights[dim.id];
+    const exclusivePid = exclusiveMap[dim.id];
+    tbody += `<tr>
+      <td>
+        <div class="dim-cell">
+          <div class="dim-ico">${dim.icon}</div>
+          <div>
+            <div class="dim-name">${dim.name}<span class="dim-w">×${dim.weight}</span></div>
+            <div class="dim-desc">${dim.desc}</div>
+          </div>
+        </div>
+      </td>`;
+
+    orderedProducts.forEach(p => {
+      const info = matrix[dim.id][p.id];
+      const isMine = p.id === myProduct.id;
+      // 原始匹配关键词（排除自动扩展的）
+      const autoSet = new Set(info.autoMatchedKeywords || []);
+      const origKws = info.matchedKeywords.filter(k => !autoSet.has(k));
+      const kwStr  = origKws.slice(0,5).join('、') || (info.matchedKeywords.length ? '' : '未匹配到关键词');
+      const autoStr = (info.autoMatchedKeywords || []).slice(0,5).join('、');
+      const isExclusive = exclusivePid === p.id;
+
+      // 我方列：用 position 三档；竞品列：与我方对比得出相对位置
+      let disp;
+      if (isMine) {
+        disp = POS_DISPLAY[ins.position] || POS_DISPLAY.tie;
+      } else {
+        // 竞品视角：相对我方
+        const myS = ins.myScore;
+        const compS = info.score;
+        if (compS > myS + 0)      disp = POS_DISPLAY.lead;      // 竞品领先我方
+        else if (compS >= myS)    disp = POS_DISPLAY.tie;
+        else                      disp = POS_DISPLAY.behind;     // 竞品落后我方
+      }
+
+      // 独有标记
+      const exclusiveHtml = isExclusive
+        ? `<div style="font-size:10px;margin-top:4px;color:#f59e0b;font-weight:700">🌟 独有</div>`
+        : '';
+
+      // 单元格背景
+      const cellBg = isExclusive
+        ? (isMine ? 'rgba(245,158,11,.10)' : 'rgba(245,158,11,.06)')
+        : (isMine ? 'rgba(79,142,247,.04)' : '');
+      const cellOutline = isExclusive ? 'outline:1px solid rgba(245,158,11,.3);outline-offset:-1px' : '';
+
+      tbody += `<td class="score-cell" style="background:${cellBg};${cellOutline}">
+        <div class="str-badge ${isMine?'mine-badge-cell':''}"
+          style="background:${disp.bg};color:${disp.color};border-color:${isExclusive?'rgba(245,158,11,.6)':disp.border}"
+          data-dim="${esc(dim.name)}" data-product="${esc(p.name)}"
+          data-level="${esc(disp.label)}" data-kw="${esc(kwStr)}"
+          data-auto="${esc(autoStr)}"
+          data-depth="${esc(dim.depthHint||'')}" data-conf="${info.confidence}"
+          onmouseenter="showTT(event,this)" onmouseleave="hideTT()">
+          ${disp.label}
+        </div>
+        ${exclusiveHtml}
+      </td>`;
+    });
+    tbody += '</tr>';
+  });
+  tbody += '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+// Dynamics
+function renderDynamics(r) {
+  const { competitors, myProduct } = r;
+  const grid = document.getElementById('dynamicsGrid');
+  grid.innerHTML = '';
+
+  competitors.forEach(comp => {
+    const userDynamics = comp.dynamics || '';
+    const card = document.createElement('div');
+    card.className = 'dyn-card';
+    card.style.setProperty('--comp-color', comp.color);
+    card.querySelector?.('::before')?.style?.setProperty('background', comp.color);
+
+    // 解析用户输入的动态（按行分割）
+    const lines = userDynamics.split('\n').filter(l => l.trim());
+    const movesHtml = lines.length > 0
+      ? lines.map(line => {
+          const match = line.match(/^(\d{4}[-–]?Q?\d?[^：:]*)[：:]\s*(.+)/);
+          if (match) {
+            return `<div class="dyn-move">
+              <span class="dyn-move-date">${esc(match[1].trim())}</span>
+              <div class="dyn-move-body">
+                <div class="dyn-move-feat">${esc(match[2].trim())}</div>
+              </div>
+            </div>`;
+          }
+          return `<div class="dyn-move">
+            <span class="dyn-move-date">近期</span>
+            <div class="dyn-move-body"><div class="dyn-move-feat">${esc(line)}</div></div>
+          </div>`;
+        }).join('')
+      : `<div style="font-size:12px;color:var(--text3);padding:8px 0">暂无动态数据，可在输入区填写</div>`;
+
+    card.innerHTML = `
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${comp.color};border-radius:var(--r) var(--r) 0 0"></div>
+      <div class="dyn-hdr">
+        <div class="dyn-avatar" style="background:${comp.color}">${esc(comp.name.charAt(0))}</div>
+        <div>
+          <div class="dyn-name" style="color:${comp.color}">${esc(comp.name)}</div>
+          <div class="dyn-bet">竞品动态追踪</div>
+        </div>
+      </div>
+      <div class="dyn-moves">${movesHtml}</div>
+      ${lines.length > 0 ? `
+      <div class="dyn-conclusion">
+        根据以上动态，${esc(comp.name)}正在加速布局，需持续关注其对我方核心优势的威胁。
+      </div>` : ''}
+      <div class="dyn-input-area">
+        <div class="dyn-input-label">✏️ 补充最新动态（格式：2024-Q4：功能名称）</div>
+        <textarea class="dyn-input" placeholder="2024-Q4：发布XX功能，押注XX方向..."
+          oninput="updateDynamics('${comp.id}',this.value);renderDynamics(analysisResult)"
+          rows="2">${esc(comp.dynamics||'')}</textarea>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ─── Bars Animation ───────────────────────────────
+function animateBars() {
+  document.querySelectorAll('[data-width]').forEach(el => {
+    const w = el.getAttribute('data-width');
+    requestAnimationFrame(() => { el.style.width = w; });
+  });
+}
+
+// ─── Tooltip ──────────────────────────────────────
+const tooltip = document.getElementById('tooltip');
+function showTT(e, el) {
+  document.getElementById('tt-title').textContent = `${el.dataset.product} · ${el.dataset.dim}`;
+  document.getElementById('tt-body').innerHTML = `判断：<b>${el.dataset.level}</b>　置信度：${el.dataset.conf}%`;
+  document.getElementById('tt-kw').textContent  = el.dataset.kw   ? `📌 匹配关键词：${el.dataset.kw}`   : '';
+  document.getElementById('tt-auto').textContent = el.dataset.auto ? `✨ 自动扩展匹配：${el.dataset.auto}` : '';
+  document.getElementById('tt-depth').textContent = el.dataset.depth || '';
+  tooltip.classList.add('show');
+  moveTT(e);
+}
+function hideTT() { tooltip.classList.remove('show'); }
+document.addEventListener('mousemove', e => { if(tooltip.classList.contains('show')) moveTT(e); });
+function moveTT(e) {
+  const x=e.clientX+14, y=e.clientY-10;
+  const tw=tooltip.offsetWidth, th=tooltip.offsetHeight;
+  tooltip.style.left=(x+tw>window.innerWidth?x-tw-28:x)+'px';
+  tooltip.style.top=(y+th>window.innerHeight?y-th:y)+'px';
+}
+
+// ─── Utils ────────────────────────────────────────
+function scrollTo(id) { document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showToast(msg) {
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:9px 18px;border-radius:8px;font-size:13px;z-index:400;box-shadow:var(--shadow);animation:fadeInUp .3s ease';
+  t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+</script>
+</body>
+</html>
